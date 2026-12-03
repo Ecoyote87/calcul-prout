@@ -586,6 +586,18 @@ svg.goldm .gsh{animation:gsh 2.6s ease-in-out infinite}
 @keyframes ccShake{15%{transform:translate(-8px,4px)}30%{transform:translate(7px,-6px)}45%{transform:translate(-6px,-3px)}60%{transform:translate(5px,5px)}80%{transform:translate(-3px,2px)}}
 
 .savebox{border:2px dashed #1a1a1a;border-radius:12px;padding:10px;margin:12px 0}
+
+#ladder li{cursor:pointer;flex-wrap:wrap}
+#ladder li .ldet{flex-basis:100%;width:100%;margin-top:8px;background:#fff;border:2px solid #1a1a1a;border-radius:10px;padding:6px 8px;font-size:14px;cursor:default}
+#ladder .lrow{display:grid;grid-template-columns:1.1fr 1fr 1.1fr;gap:6px;align-items:center;padding:4px 0;border-bottom:1px dashed #c9c9c9}
+#ladder .lrow:last-child{border-bottom:0}
+#ladder .lrec{text-align:right;font-weight:800}
+#ladder .lgold{color:#9a6b00;font-weight:800}
+#ladder .lnow{background:#ffd400;border:1.5px solid #1a1a1a;border-radius:6px;padding:0 4px;font-size:11px}
+#ladder .trygold{margin:0;font-size:12px;padding:3px 6px}
+
+#ladder li .ldet{grid-column:1 / -1;min-width:0;box-sizing:border-box}
+#ladder .lrow span{min-width:0}
 </style>
 </head>
 <body>
@@ -799,7 +811,11 @@ function home(){
   $('medals').innerHTML=M.map((m,i)=>{const cur=!S.champ&&i==S.lvl-1,b=cur&&S.armed>0;
     return`<div class="md${won(i)?' won':''}${!won(i)&&cur?' next':''}${b?' boosted':''}" title="${won(i)&&S.rew[i]?esc(S.rew[i]):''}"><div class="mdw">${medal(i,won(i))}${b?`<img class="burst" src="${FURB}" alt=""><span class="bq">−${S.armed} question${S.armed>1?'s':''}</span>`:''}</div>${won(i)?m[0]:'Palier '+(i+1)}</div>`}).join('');
   $('ladder').innerHTML=L.map((l,i)=>{const n=i+1,c=won(i)?'done':n==S.lvl?'cur':'lock';
-    return`<li class="${c}"><span class="n">${n}</span><span>${l.t}</span><small>${l.T.join(' s · ')} s</small></li>`}).join('');
+    const fm=v=>v?v.toFixed(1).replace('.',',')+' s':'—',op=window._openP===n;
+    const det=op?`<div class="ldet">${[1,2,3].map(k=>`<div class="lrow"><span>Étape ${k}${n==S.lvl&&k==S.step&&!S.champ?' <b class="lnow">en cours</b>':''}</span><span>chrono ${l.T[k-1]} s</span><span class="lrec">record ${fm(S.best[n+'-'+k])}</span></div>`).join('')}
+      <div class="lrow lgold"><span>★ Or</span><span>${goldT(n)} s sans erreur</span><span class="lrec">${isGold(i)?'gagnée !':won(i)?`<button class="trygold" data-p="${n}">Tenter l'or</button>`:'à débloquer'}</span></div></div>`:'';
+    return`<li class="${c}${op?' open':''}" data-p="${n}"><span class="n">${n}</span><span>${l.t}</span><small>${l.T.join(' s · ')} s</small>${det}</li>`}).join('');
+  for(const b of $('ladder').querySelectorAll('.trygold'))b.onclick=e=>{e.stopPropagation();start(+b.dataset.p,3)};
   let o='';L.forEach((l,i)=>{for(const s of[1,2,3])o+=`<option value="${i+1}-${s}"${i+1==S.lvl&&s==S.step?' selected':''}>Palier ${i+1}, étape ${s} (${l.T[s-1]} s) : ${l.t}</option>`});
   $('setLvl').innerHTML=o;$('name').value=S.name;$('sexe').value=S.sexe==='g'?'g':'f';
   $('rew').innerHTML=M.map((m,i)=>`<span>Médaille ${i+1}</span><input data-i="${i}" maxlength="80" placeholder="Ex. : une sortie au cinéma">`).join('');
@@ -936,7 +952,9 @@ function board(){records();const n=S.champ?M.length:Math.min(S.maxMed,M.length);
   $('bGrid').innerHTML=card(-1,true,M0[0],0,'Le point de départ')+M.map((m,i)=>{const ok=won(i);return card(i,ok,m[0],i+1,ok?L[i].t+(S.rew[i]?` · ${esc(S.rew[i])}`:''):'À découvrir')}).join('');
   for(const b of document.querySelectorAll('.trygold'))b.onclick=()=>start(+b.dataset.p,3);
   show('board')}
-$('openBoard').onclick=board;$('openTests').onclick=()=>mgTests();;$('mgTestBack').onclick=home;$('closeBoard').onclick=home;
+$('openBoard').onclick=board;
+$('ladder').onclick=e=>{const li=e.target.closest('li[data-p]');if(!li||e.target.closest('button'))return;const p=+li.dataset.p;window._openP=window._openP===p?null:p;home();const el=$('ladder').querySelector(`li[data-p="${p}"]`);if(el&&window._openP)el.scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('medals').onclick=e=>{const md=e.target.closest('.md');if(!md)return;const i=[...$('medals').children].indexOf(md);if(i<0)return;window._openP=i+1;home();const el=$('ladder').querySelector(`li[data-p="${i+1}"]`);if(el){const d=el.closest('details');if(d)d.open=true;el.scrollIntoView({behavior:'smooth',block:'center'})}};$('openTests').onclick=()=>mgTests();;$('mgTestBack').onclick=home;$('closeBoard').onclick=home;
 
 $('giftBtn').onclick=()=>{const gf=$('rGift');if(gf.classList.contains('open'))return;gf.classList.add('open');try{burstSnd()}catch(e){}S.mgSeen=true;save();setTimeout(()=>{const ng=window._newG;$('giftT').textContent=(ng?`Nouveau mini-jeu débloqué : ${ng.n} ! `:'')+`Tu as ${mgLeft()} partie${mgLeft()>1?'s':''} de mini-jeu en réserve ! Retourne à l'accueil pour jouer.`;const gs=document.querySelector('#rGift .gs');if(gs)gs.textContent=''},800)};
 function records(){let h='';L.forEach((l,i)=>{const a=S.best[(i+1)+'-1'],b=S.best[(i+1)+'-2'],c3=S.best[(i+1)+'-3'];
