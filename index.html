@@ -615,11 +615,11 @@ body{overflow-x:clip}
 .ce-stage{position:relative;width:min(92%,340px);margin-top:10px}
 .ce-stage.wig{animation:ceWig .3s}
 @keyframes ceWig{25%{transform:rotate(-2deg) scale(1.03)}75%{transform:rotate(2deg) scale(1.03)}}
-.ce-stage.puff .ce-butt{animation:cePuff .5s}
+
 @keyframes cePuff{40%{transform:scale(1.12);filter:saturate(1.8) hue-rotate(-15deg)}}
 .ce-butt{width:100%;display:block}
 .ce-hole{position:absolute;left:50%;top:76%;width:0;height:0;z-index:3}
-.ce-item{position:absolute;left:0;top:0;transform:translate(-50%,-20%) scale(.12);animation:ceOut var(--w) ease-out forwards;pointer-events:none;transform-origin:50% 0}
+.ce-item{position:absolute;left:0;top:0;transform:translate(-50%,-10%) scale(.35);animation:ceOut var(--w) ease-out forwards;pointer-events:none;transform-origin:50% 0}
 img.ce-item{width:110px}div.ce-item{width:130px}
 @keyframes ceOut{to{transform:translate(-50%,0) scale(1)}}
 .ce-item.drop{animation:ceDrop .6s ease-in forwards}
@@ -647,6 +647,9 @@ img.ce-item{width:110px}div.ce-item{width:130px}
 .furor-win img{width:120px;filter:sepia(1) saturate(3) hue-rotate(-8deg) brightness(1.15) drop-shadow(0 0 12px #fff);animation:ceChew .5s ease-in-out infinite}
 .furor-win b{font:34px Bangers,Impact,sans-serif;color:#b8860b;-webkit-text-stroke:1px #1a1a1a}
 @keyframes fwIn{from{transform:scale(.3);opacity:0}}
+
+.mga.cerise.ce-red{animation:ceRed .45s}
+@keyframes ceRed{30%{box-shadow:inset 0 0 0 999px rgba(255,0,40,.35)}}
 </style>
 </head>
 <body>
@@ -1122,21 +1125,23 @@ const IMPL={
    const msg=(t,c)=>{const m=$('ceM');if(!m)return;m.textContent=t;m.className='ce-msg show '+(c||'');clearTimeout(m._t);m._t=setTimeout(()=>m.className='ce-msg',800)};
    const hole=$('ceH'),stage=A.querySelector('.ce-stage');
    const over=()=>{dead=true;msg('Plus de cerises !','bad');MG.timers.push(setTimeout(mgEnd,1400))};
-   const next=()=>{if(dead||!MG)return;n++;MG.timers.push(setTimeout(spawn,Math.max(600,1600-n*35)+Math.random()*500))};
+   const next=()=>{if(dead||!MG)return;n++;MG.timers.push(setTimeout(spawn,Math.max(420,1000-n*25)+Math.random()*350))};
    const spawn=()=>{if(dead||!MG)return;stage.classList.remove('wig');void stage.offsetWidth;stage.classList.add('wig');
-     const caca=Math.random()<.5,W=Math.max(480,1350-n*22);
+     const caca=Math.random()<.5,W=Math.max(380,900-n*15);
      const el=document.createElement(caca?'img':'div');el.className='ce-item '+(caca?'caca':'gas');
      if(caca)el.src=OBJ.crotte;else el.innerHTML='<svg viewBox="0 0 100 80"><path d="M20 60c-14 0-16-20-2-22-4-16 16-24 26-12 6-14 30-12 30 4 14-2 20 18 6 24-2 10-18 12-24 6-8 8-30 8-36 0Z" fill="#9bdc3a" stroke="#1a1a1a" stroke-width="4"/><path d="M34 40q6-6 12 0M56 36q6-6 12 0" stroke="#5a8a10" stroke-width="3" fill="none"/></svg>';
      el.style.setProperty('--w',W+'ms');hole.appendChild(el);cur={caca,el,done:false};
      MG.timers.push(setTimeout(()=>{if(!cur||cur.el!==el||cur.done)return;cur.done=true;cur=null;
-       if(caca){el.classList.add('drop');lives--;lv();pet4Snd();msg('Oups, ça a débordé !','bad')}
+       if(caca){el.classList.add('drop');lives--;lv();criSnd();msg('Oups, ça a débordé !','bad');flash()}
        else{el.classList.add('fly');prout();mgAdd(1,hole)}
        MG.timers.push(setTimeout(()=>el.remove(),700));if(lives<=0)return over();next()},W+150))};
-   A.onpointerdown=e=>{e.preventDefault();if(dead||!cur||cur.done)return;cur.done=true;const el=cur.el,caca=cur.caca;cur=null;
+   const flash=()=>{A.classList.remove('ce-red');void A.offsetWidth;A.classList.add('ce-red')};
+   const hit=e=>{if(e.cancelable)e.preventDefault();if(dead||!cur||cur.done)return;cur.done=true;const el=cur.el,caca=cur.caca;cur=null;
      const f=document.createElement('div');f.className='ce-finger';f.textContent='👆';hole.appendChild(f);setTimeout(()=>f.remove(),500);
-     if(caca){el.classList.add('back');popSnd0();mgAdd(2,hole);msg('Bloqué !','good')}
-     else{el.classList.add('stuck');pet4Snd();lives--;lv();msg('Un prout, ça se laisse sortir !','bad');stage.classList.remove('puff');void stage.offsetWidth;stage.classList.add('puff')}
+     if(caca){el.classList.add('back');pet4Snd();mgAdd(2,hole);msg('Bloqué !','good')}
+     else{el.classList.add('stuck');criSnd();lives--;lv();msg('Un prout, ça se laisse sortir !','bad');flash()}
      MG.timers.push(setTimeout(()=>el.remove(),450));if(lives<=0)return over();next()};
+   A.onpointerdown=hit;A.addEventListener('touchstart',hit,{passive:false});MG.cleanup=(()=>{const c0=MG.cleanup;return()=>{A.removeEventListener('touchstart',hit);if(c0)c0()}})();
    lv();MG.timers.push(setTimeout(spawn,1300))}},
  catch:{start(A){A.classList.add('catch');let lvl=0,bx=.5,last=0,spawnT=.6,lvlEnd=0,pause=0,giants=[],giantT=0,giantLeft=0,blocked=0;const items=[],LV=[0,20,20,22,22,25];
    A.innerHTML=`<div class="ct-wall"></div><div class="ct-floor"></div><div class="ct-ban" id="ctBan"></div><img class="ct-wc" id="ctWc" src="${OBJ.wc}" alt=""><svg class="ct-crack" id="ctCrack" viewBox="0 0 100 100"><path class="c1" d="M44 30L50 42L45 50L53 60L48 72"/><path class="c2" d="M30 55L38 60L35 68L42 76M62 34L68 44L64 50L72 58M55 66L62 72L60 80"/></svg>`;
