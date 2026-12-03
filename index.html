@@ -797,7 +797,7 @@ function furs(){const box=$('furs');if(!box)return;let h='';
   $('furTxt').textContent=(S.armed?`Ta prochaine série n'aura que ${20-S.armed} calculs. `:'')+(S.fur<3?`Encore ${3-S.combo} étape${3-S.combo>1?'s':''} réussie${3-S.combo>1?'s':''} d'affilée pour gagner un furoncle magique.`:'Tu as le maximum : 3 furoncles magiques.')}
 
 function streak(){let n=0,d=new Date();if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
-L.forEach(l=>{if(l.T.length===2)l.T=[l.T[0],Math.round((l.T[0]+l.T[1])/2),l.T[1]]});[0,1].forEach(i=>{L[i].T=L[i].T.map(t=>t+5)});
+L.forEach(l=>{if(l.T.length===2)l.T=[l.T[0],Math.round((l.T[0]+l.T[1])/2),l.T[1]]});[0,1].forEach(i=>{L[i].T=L[i].T.map(t=>t+5)});L[1].T=L[1].T.map(t=>t+5);
 if(!S.v3){if(S.step==2)S.step=3;for(const k of Object.keys(S.best||{}))if(/-2$/.test(k)){S.best[k.replace(/-2$/,'-3')]=S.best[k];delete S.best[k]}S.v3=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const lim=()=>L[S.lvl-1].T[S.step-1];
 const sdots=()=>`<span class="sdots">${[1,2,3].map(i=>`<i class="${i<S.step?'done':i==S.step?'cur':''}"></i>`).join('')}</span>`;
