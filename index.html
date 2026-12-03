@@ -663,6 +663,13 @@ img.ce-item{width:96px}div.ce-item{width:120px}
 .ce-stuck{position:absolute;transform:translate(-50%,-50%) rotate(var(--r)) scale(0);z-index:8;pointer-events:none;animation:ceStick .25s cubic-bezier(.3,1.7,.5,1) forwards;filter:sepia(1) saturate(4) hue-rotate(-22deg) brightness(.5) contrast(1.3) drop-shadow(2px 3px 0 rgba(0,0,0,.3));transition:opacity 1.5s, transform 1.5s}
 @keyframes ceStick{to{transform:translate(-50%,-50%) rotate(var(--r)) scale(1)}}
 .ce-stuck.fade{opacity:0}
+
+.ce-fur{position:absolute;width:54px;height:54px;object-fit:contain;transform:translate(-50%,-50%) scale(.55);animation:ceFurG var(--l) linear forwards;z-index:2;cursor:pointer}
+@keyframes ceFurG{70%{transform:translate(-50%,-50%) scale(1)}85%{transform:translate(-50%,-50%) scale(1.15)}100%{transform:translate(-50%,-50%) scale(1.3);filter:hue-rotate(-30deg) saturate(1.6)}}
+.ce-fur.pop{animation:ceFurP .35s forwards}
+@keyframes ceFurP{to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+.ce-pus{position:absolute;transform:translate(-50%,-50%) rotate(var(--r)) scale(0);z-index:9;pointer-events:none;animation:ceStick .25s cubic-bezier(.3,1.7,.5,1) forwards;filter:hue-rotate(40deg) saturate(2.2) brightness(1.1) drop-shadow(2px 3px 0 rgba(0,0,0,.3));opacity:.95;transition:opacity 1.5s}
+.ce-pus.fade{opacity:0}
 </style>
 </head>
 <body>
@@ -1082,7 +1089,7 @@ const mgLvl=()=>Math.max(1,Math.floor(S.maxMed/3));
 const CRED_MAX=15,credFor=p=>p<=5?1:p<=10?2:3;const mgLeft=()=>Math.max(0,Math.min(CRED_MAX,S.cred||0));
 const GAMES=[
  {id:'fur',n:"Éclate-furoncles",u:3,dur:0,unit:'points',tip:"Éclate les furoncles (+1) et les monstres (+3) ! Pas de chrono, mais à la 2e bombe touchée, c'est fini. À 300 points : un furoncle d'or (−2 calculs) !"},
- {id:'cerise',n:"Attention aux cerises",u:4,dur:0,unit:'points',tip:"Laisse sortir les prouts (+1), mais pose vite le doigt quand c'est du caca qui arrive (+2) ! Bloquer un prout ou laisser passer un caca coûte une cerise."},
+ {id:'cerise',n:"Attention aux cerises",u:4,dur:0,unit:'points',tip:"Laisse sortir les prouts (+1), mais pose vite le doigt quand c'est du caca qui arrive (+2) ! Bloquer un prout ou laisser passer un caca coûte une cerise. Et éclate vite les petits furoncles (+1), sinon ils te pètent du pus sur l'écran !"},
  {id:'catch',n:"Attrape-prouts",u:6,dur:0,unit:'points',tip:"Glisse ton doigt pour déplacer les toilettes et attrape ce qui tombe (furoncle +1, crotte +2, monstre +3). Évite les bombes : à la 3e, le WC part en morceaux ! Dès le niveau 2, tape l'énorme crotte avec un autre doigt avant qu'elle bouche les toilettes."},
  {id:'caca',n:"La maison caca",u:9,dur:0,unit:'points',tip:"Tourne les tuyaux devant la crotte pour l'emmener des toilettes jusqu'à l'égout. Les niveaux s'enchaînent sans fin jusqu'à la première fuite. Évite les tuyaux percés (trou noir qui fuit) ! Le rouleau de papier toilette rose ralentit la crotte. Le gros bouton rouge la fait foncer… seulement si ton chemin est prêt !"},
  {id:'face',n:"Dans ta face",u:12,dur:0,unit:'secondes',tip:"Glisse ton doigt pour esquiver les couches sales, le vomi et les chaussettes. 3 touches et c'est perdu ! Attrape le savon pour te nettoyer."},
@@ -1146,7 +1153,15 @@ const IMPL={
        else{el.classList.add('fly');prout();mgAdd(1,hole)}
        MG.timers.push(setTimeout(()=>el.remove(),700));if(lives<=0)return over();next()},W+150))};
    const flash=()=>{A.classList.remove('ce-red');void A.offsetWidth;A.classList.add('ce-red')};
-   const hit=e=>{if(e.cancelable)e.preventDefault();if(dead||!cur||cur.done)return;cur.done=true;const el=cur.el,caca=cur.caca;cur=null;
+   let nf=0;const furTick=()=>{if(dead||!MG)return;nf++;const fz=document.createElement('img');fz.className='ce-fur';fz.src=FUR;
+     fz.style.left=(22+Math.random()*56)+'%';fz.style.top=(46+Math.random()*24)+'%';const life=Math.max(1100,2600-nf*60);fz.style.setProperty('--l',life+'ms');stage.appendChild(fz);try{const sq=sqPlay();if(sq)fz._sq=sq}catch(e){}
+     MG.timers.push(setTimeout(()=>{if(!fz.parentNode||fz.classList.contains('pop'))return;sqStop(fz);fz.remove();if(dead)return;
+       const g=document.createElement('img');g.className='ce-pus';g.src=SPLATS[Math.floor(Math.random()*SPLATS.length)];g.style.left=(8+Math.random()*84)+'%';g.style.top=(8+Math.random()*80)+'%';g.style.width=(90+Math.random()*90)+'px';g.style.setProperty('--r',Math.floor(Math.random()*360)+'deg');A.appendChild(g);try{splatSnd&&splatSnd()}catch(e){};
+       const olds=A.querySelectorAll('.ce-pus');if(olds.length>6)olds[0].remove();setTimeout(()=>g.classList.add('fade'),4500);setTimeout(()=>g.remove(),6200)},life));
+     MG.timers.push(setTimeout(furTick,Math.max(700,3000-nf*90)*(.7+Math.random()*.6)))};
+   const hit=e=>{if(e.cancelable)e.preventDefault();if(dead)return;
+     const fz=e.target&&e.target.closest&&e.target.closest('.ce-fur');if(fz&&!fz.classList.contains('pop')){fz.classList.add('pop');sqStop(fz);burstSnd();fz.src=FURB;mgAdd(1,hole);setTimeout(()=>fz.remove(),350);return}
+     if(!cur||cur.done)return;cur.done=true;const el=cur.el,caca=cur.caca;cur=null;
      const f=document.createElement('div');f.className='ce-finger';f.textContent='👆';hole.appendChild(f);setTimeout(()=>f.remove(),500);
      if(caca){el.classList.add('back');pet4Snd();mgAdd(2,hole);msg('Bloqué !','good');
        for(let k=0;k<8;k++){const sp=document.createElement('img');sp.className='ce-spray';sp.src=SPLATS[k%SPLATS.length];const an=Math.random()*Math.PI*2,d=60+Math.random()*90;sp.style.setProperty('--dx',Math.cos(an)*d+'px');sp.style.setProperty('--dy',Math.sin(an)*d+'px');sp.style.setProperty('--r',Math.floor(Math.random()*360)+'deg');hole.appendChild(sp);setTimeout(()=>sp.remove(),600)}
@@ -1155,7 +1170,7 @@ const IMPL={
      else{el.classList.add('stuck');criSnd();lives--;lv();msg('Un prout, ça se laisse sortir !','bad');flash()}
      MG.timers.push(setTimeout(()=>el.remove(),450));if(lives<=0)return over();next()};
    A.onpointerdown=hit;A.addEventListener('touchstart',hit,{passive:false});MG.cleanup=(()=>{const c0=MG.cleanup;return()=>{A.removeEventListener('touchstart',hit);if(c0)c0()}})();
-   lv();MG.timers.push(setTimeout(spawn,1300))}},
+   lv();MG.timers.push(setTimeout(spawn,1300));MG.timers.push(setTimeout(furTick,4000))}},
  catch:{start(A){A.classList.add('catch');let lvl=0,bx=.5,last=0,spawnT=.6,lvlEnd=0,pause=0,giants=[],giantT=0,giantLeft=0,blocked=0;const items=[],LV=[0,20,20,22,22,25];
    A.innerHTML=`<div class="ct-wall"></div><div class="ct-floor"></div><div class="ct-ban" id="ctBan"></div><img class="ct-wc" id="ctWc" src="${OBJ.wc}" alt=""><svg class="ct-crack" id="ctCrack" viewBox="0 0 100 100"><path class="c1" d="M44 30L50 42L45 50L53 60L48 72"/><path class="c2" d="M30 55L38 60L35 68L42 76M62 34L68 44L64 50L72 58M55 66L62 72L60 80"/></svg>`;
    const wc=$('ctWc'),ban=$('ctBan'),crack=$('ctCrack');let hits=0,broken=false;
