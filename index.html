@@ -640,6 +640,13 @@ img.ce-item{width:110px}div.ce-item{width:130px}
 .ce-ch.c2{animation-delay:.45s}.ce-ch.c3{animation-delay:.9s}
 @keyframes ceEat{0%{transform:translate(0,-10px) rotate(0);opacity:1}60%{transform:translate(-80px,10px) rotate(-200deg);opacity:1}75%{transform:translate(-88px,12px) scale(.3);opacity:0}100%{opacity:0}}
 .ce-stage{z-index:1}
+
+.fur.furor img{filter:sepia(1) saturate(3) hue-rotate(-8deg) brightness(1.15) drop-shadow(0 0 6px #ffd400)}
+.fur.furor{border-color:#d4a000}
+.furor-win{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,236,120,.88);z-index:30;animation:fwIn .4s cubic-bezier(.3,1.6,.5,1);pointer-events:none;text-align:center}
+.furor-win img{width:120px;filter:sepia(1) saturate(3) hue-rotate(-8deg) brightness(1.15) drop-shadow(0 0 12px #fff);animation:ceChew .5s ease-in-out infinite}
+.furor-win b{font:34px Bangers,Impact,sans-serif;color:#b8860b;-webkit-text-stroke:1px #1a1a1a}
+@keyframes fwIn{from{transform:scale(.3);opacity:0}}
 </style>
 </head>
 <body>
@@ -824,8 +831,9 @@ function decay(){const today=dkey(new Date());if(!S.lastProg){S.lastProg=today;s
   if(k)S.alert=`Tu n'as pas progressé pendant ${2*n} jours : tu redescends de ${k} case${k>1?'s':''}. Tu es maintenant au palier ${S.lvl}, étape ${S.step}.`;save()}
 function furs(){const box=$('furs');if(!box)return;let h='';
   for(let i=0;i<3;i++){const has=i<S.fur,arm=i<S.armed;h+=has?`<button class="fur${arm?' on':''}" data-i="${i}" aria-label="Furoncle magique"><img src="${arm?FURB:FUR}" alt=""><span>${arm?'Éclaté pour le palier '+S.lvl+' (touche pour annuler)':'Touche-moi'}</span></button>`:`<div class="fur empty"><span>Vide</span></div>`}
-  box.innerHTML=h;
-  $('furTxt').textContent=(S.armed?`Ta prochaine série n'aura que ${20-S.armed} calculs. `:'')+(S.fur<3?`Encore ${3-S.combo} étape${3-S.combo>1?'s':''} réussie${3-S.combo>1?'s':''} d'affilée pour gagner un furoncle magique.`:'Tu as le maximum : 3 furoncles magiques.')}
+  for(let k=0;k<(S.furOr||0);k++){const arm=k<(S.armedOr||0);h+=`<button class="fur furor${arm?' on':''}" data-o="${k}" aria-label="Furoncle d'or"><img src="${arm?FURB:FUR}" alt=""><span>${arm?'Or éclaté : −3 calculs (touche pour annuler)':'Furoncle d\'or : −3 calculs'}</span></button>`}
+  box.innerHTML=h;const rm=S.armed+3*(S.armedOr||0);
+  $('furTxt').textContent=(rm?`Ta prochaine série n'aura que ${Math.max(1,20-rm)} calculs. `:'')+(S.fur<3?`Encore ${3-S.combo} étape${3-S.combo>1?'s':''} réussie${3-S.combo>1?'s':''} d'affilée pour gagner un furoncle magique.`:'Tu as le maximum : 3 furoncles magiques.')}
 
 function streak(){let n=0,d=new Date();if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 L.forEach(l=>{if(l.T.length===2)l.T=[l.T[0],Math.round((l.T[0]+l.T[1])/2),l.T[1]]});[0,1].forEach(i=>{L[i].T=L[i].T.map(t=>t+5)});L[1].T=L[1].T.map(t=>t+5);
@@ -875,7 +883,7 @@ function start(pp,ss){if(_cdOn)return;_cdOn=true;const o=document.createElement(
   const tick=()=>{if(n===0){o.remove();_cdOn=false;start0(pp,ss);return}o.innerHTML=`<span>${n}</span>`;try{popSnd0()}catch(e){}n--;setTimeout(tick,800)};tick()}
 function start0(pp,ss){const gt=typeof pp==='number';window._goldP=gt?pp:null;
   prout();
-  S.alert='';const used=gt?0:Math.min(S.armed,S.fur);if(!gt){S.fur-=used;S.armed=0}save();
+  S.alert='';const u1=gt?0:Math.min(S.armed,S.fur),uG=gt?0:Math.min(S.armedOr||0,S.furOr||0),used=Math.min(N-1,u1+3*uG);if(!gt){S.fur-=u1;S.armed=0;S.furOr=(S.furOr||0)-uG;S.armedOr=0}save();
   G={gt,N:N-used,used,p:gt?pp:S.lvl,s:gt?ss:S.step,lim:gt?L[pp-1].T[ss-1]:lim(),n:0,e:0,tr:0,errs:[],a:'',lock:false,q:null,t0:Date.now()};
   G.end=G.t0+G.lim*1000;G.direct=!!L[G.p-1].d;buildPad();$('sG').textContent=0;$('sN').textContent=G.N;$('sE').textContent=0;
   $('gLvl').textContent=G.gt?`Médaille d'or · palier ${G.p} · ${L[G.p-1].t} · sans erreur en ${goldT(G.p)} s`:`Palier ${G.p} · étape ${G.s}/3 · ${L[G.p-1].t}`;
@@ -970,7 +978,10 @@ function proutSynth(){try{const AC=window.AudioContext||window.webkitAudioContex
   const nb=c.createBiquadFilter();nb.type='bandpass';nb.frequency.value=180;nb.Q.value=1.2;
   o.connect(fl);n.connect(nb);nb.connect(fl);fl.connect(am);am.connect(g);g.connect(c.destination);
   for(const x of[o,lf,tr,n]){x.start(t);x.stop(t+d+.05)}}catch(e){}}
-$('furs').onclick=e=>{const b=e.target.closest('button.fur');if(!b||b.classList.contains('pop'))return;const i=+b.dataset.i;
+$('furs').onclick=e=>{const b=e.target.closest('button.fur');if(!b||b.classList.contains('pop'))return;
+  if(b.classList.contains('furor')){const k=+b.dataset.o;if(k<(S.armedOr||0)){S.armedOr=Math.max(0,(S.armedOr||0)-1);save();home();return}
+    burstSnd();b.classList.add('pop');setTimeout(()=>{S.armedOr=Math.min(S.furOr||0,(S.armedOr||0)+1);save();home()},520);return}
+  const i=+b.dataset.i;
   if(i<S.armed){S.armed=Math.max(0,S.armed-1);save();home();return}
   burstSnd();b.classList.add('pop');setTimeout(()=>{S.armed=Math.min(S.fur,S.armed+1);save();home();const md=document.querySelector('.md.boosted');if(md){md.classList.add('hit');md.scrollIntoView({behavior:'smooth',block:'center'})}},520)};
 function popSnd(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=window._ac||(window._ac=new AC());if(c.state!=='running')c.resume();const t=c.currentTime+.42;
@@ -1052,7 +1063,7 @@ function popSnd0(){try{const c=window._ac;if(!c)return;const t=c.currentTime,o=c
 const mgLvl=()=>Math.max(1,Math.floor(S.maxMed/3));
 const CRED_MAX=15,credFor=p=>p<=5?1:p<=10?2:3;const mgLeft=()=>Math.max(0,Math.min(CRED_MAX,S.cred||0));
 const GAMES=[
- {id:'fur',n:"Éclate-furoncles",u:3,dur:0,unit:'points',tip:"Éclate les furoncles (+1) et les monstres (+3) ! Pas de chrono, mais à la 2e bombe touchée, c'est fini."},
+ {id:'fur',n:"Éclate-furoncles",u:3,dur:0,unit:'points',tip:"Éclate les furoncles (+1) et les monstres (+3) ! Pas de chrono, mais à la 2e bombe touchée, c'est fini. À 300 points : un furoncle d'or (−3 calculs) !"},
  {id:'cerise',n:"Attention aux cerises",u:4,dur:0,unit:'points',tip:"Laisse sortir les prouts (+1), mais pose vite le doigt quand c'est du caca qui arrive (+2) ! Bloquer un prout ou laisser passer un caca coûte une cerise."},
  {id:'catch',n:"Attrape-prouts",u:6,dur:0,unit:'points',tip:"Glisse ton doigt pour déplacer les toilettes et attrape ce qui tombe (furoncle +1, crotte +2, monstre +3). Évite les bombes : à la 3e, le WC part en morceaux ! Dès le niveau 2, tape l'énorme crotte avec un autre doigt avant qu'elle bouche les toilettes."},
  {id:'caca',n:"La maison caca",u:9,dur:0,unit:'points',tip:"Tourne les tuyaux devant la crotte pour l'emmener des toilettes jusqu'à l'égout. Les niveaux s'enchaînent sans fin jusqu'à la première fuite. Évite les tuyaux percés (trou noir qui fuit) ! Le rouleau de papier toilette rose ralentit la crotte. Le gros bouton rouge la fait foncer… seulement si ton chemin est prêt !"},
@@ -1075,6 +1086,8 @@ function mgStart(id,test){sqLoad();sfxAll();const g=GAMES.find(x=>x.id===id)||GA
   if(g.dur)MG.tick=setInterval(()=>{if(!MG)return;const l=Math.max(0,Math.ceil((MG.end-Date.now())/1000));$('mgT').textContent=l;if(l<=0)mgEnd()},200);
   IMPL[g.id].start(A)}
 function mgAdd(n,el){if(!MG)return;MG.score=Math.max(0,MG.score+n);$('mgS').textContent=MG.score;
+  if(MG.g.id==='fur'&&!MG.goldGiven&&MG.score>=300){MG.goldGiven=true;if(!MG.test){S.furOr=(S.furOr||0)+1;save()}try{chasseSnd()}catch(e){}
+    const bn=document.createElement('div');bn.className='furor-win';bn.innerHTML=`<img src="${FUR}" alt=""><b>Furoncle d'or gagné !</b><small>${MG.test?'(mode test : non enregistré)':'−3 calculs sur la série de ton choix'}</small>`;$('mgA').appendChild(bn);setTimeout(()=>bn.remove(),2600)}
   if(el){const fx=document.createElement('span');fx.className='pts'+(n<0?' neg':'');fx.textContent=(n>0?'+':'')+n;el.appendChild(fx);setTimeout(()=>fx.remove(),700)}}
 function mgStop(){if(!MG)return;if(MG.cleanup)MG.cleanup();clearInterval(MG.tick);MG.timers.forEach(clearTimeout);cancelAnimationFrame(MG.raf);for(const m of document.querySelectorAll('#mgA .mole'))sqStop(m)}
 function mgEnd(){if(!MG)return;mgStop();const g=MG.g,sc=MG.score,test=MG.test;MG=null;const A=$('mgA');A.onpointerdown=null;A.onpointermove=null;
