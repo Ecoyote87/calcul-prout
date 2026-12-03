@@ -768,7 +768,7 @@ const medal0=(i,won)=>won&&!IMGX(i+1)?`<svg viewBox="0 0 120 120" aria-hidden="t
 const isGold=i=>i>=0&&!!(S.gold&&S.gold[i]);
 const medal=(i,won)=>{const h=medal0(i,won);if(!won||!isGold(i))return h;const id='gc'+i+'_'+Math.random().toString(36).slice(2,6);
   return h.replace('<svg ','<svg class="goldm" ').replace(/<\/svg>$/,`<defs><clipPath id="${id}"><circle cx="60" cy="60" r="56"/></clipPath><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#${id})"><rect class="gsh" x="-60" y="-20" width="40" height="160" fill="url(#${id}g)" transform="rotate(20 60 60)"/></g><circle cx="60" cy="60" r="56.5" fill="none" stroke="#f5c400" stroke-width="5"/><circle cx="60" cy="60" r="59" fill="none" stroke="#1a1a1a" stroke-width="1.5"/><g transform="translate(22 22)"><path d="M0 -15L4.4 -6 14.3 -4.6 7.1 2.3 8.8 12.1 0 7.5-8.8 12.1-7.1 2.3-14.3-4.6-4.4-6Z" fill="#ffd400" stroke="#1a1a1a" stroke-width="2"/></g></svg>`)};
-const goldT=p=>Math.round(L[p-1].T[2]*(p<=3?.45:p<=8?.5:.55));
+const goldT=p=>Math.round(L[p-1].T[2]*(p<=3?.75:.7));
 
 const KEY='calcul-mental-v1',$=id=>document.getElementById(id);
 let S={name:'',lvl:1,step:1,days:{},hist:[],best:{},rew:{},champ:false,maxMed:0,fur:0,armed:0,combo:0,lastProg:'',alert:'',pin:'',setup:false,mgBest:0,mgDay:'',mgN:0};
@@ -796,7 +796,7 @@ function furs(){const box=$('furs');if(!box)return;let h='';
   $('furTxt').textContent=(S.armed?`Ta prochaine série n'aura que ${20-S.armed} calculs. `:'')+(S.fur<3?`Encore ${3-S.combo} étape${3-S.combo>1?'s':''} réussie${3-S.combo>1?'s':''} d'affilée pour gagner un furoncle magique.`:'Tu as le maximum : 3 furoncles magiques.')}
 
 function streak(){let n=0,d=new Date();if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
-L.forEach(l=>{if(l.T.length===2)l.T=[l.T[0],Math.round((l.T[0]+l.T[1])/2),l.T[1]]});
+L.forEach(l=>{if(l.T.length===2)l.T=[l.T[0],Math.round((l.T[0]+l.T[1])/2),l.T[1]]});[0,1].forEach(i=>{L[i].T=L[i].T.map(t=>t+5)});
 if(!S.v3){if(S.step==2)S.step=3;for(const k of Object.keys(S.best||{}))if(/-2$/.test(k)){S.best[k.replace(/-2$/,'-3')]=S.best[k];delete S.best[k]}S.v3=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const lim=()=>L[S.lvl-1].T[S.step-1];
 const sdots=()=>`<span class="sdots">${[1,2,3].map(i=>`<i class="${i<S.step?'done':i==S.step?'cur':''}"></i>`).join('')}</span>`;
