@@ -650,7 +650,7 @@ body{overflow-x:clip}
     <label for="newPin">Code parent (4 chiffres)</label>
     <div class="row"><input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="width:120px"><button class="ghost" id="setPin">Enregistrer le code</button><span id="pinMsg" class="sub"></span></div>
     <p class="sub">Si vous oubliez le code, il faudra effacer les données de l'application sur le téléphone.</p>
-    <button class="go" id="openTests" style="font-size:22px;padding:8px 20px;margin:10px 0">Tester les mini-jeux</button><br>
+    <button class="go hide" id="openTests" style="font-size:22px;padding:8px 20px;margin:10px 0">Tester les mini-jeux</button><br>
     <div class="savebox"><b>Sauvegarde</b><p class="sub" id="cloudMsg">Sur ce téléphone, la progression est enregistrée dans le navigateur.</p>
     <button class="ghost" id="exportBtn">Copier le code de sauvegarde</button> <button class="ghost" id="importBtn">Restaurer un code</button>
     <textarea id="saveCode" class="hide" rows="3" style="width:100%;font-size:11px"></textarea><span id="saveMsg" class="sub"></span></div>
@@ -805,6 +805,7 @@ function vitrine(){const last=S.champ?M.length-1:S.maxMed-1,nx=S.champ?-1:S.lvl-
    :`<div class="nx"><div class="lb">Prochaine médaille</div>${medal(0,false)}<div class="nm">Niveau 1</div><div class="lv">Étape ${S.step} / 3${sdots()}20 calculs en ${lim()} s</div></div>`;
   $('vit').innerHTML=a+b}
 function home(){
+  {const ot=$('openTests');if(ot)ot.classList.toggle('hide',S.pin!=='007')}
   decay();vitrine();furs();mgCard();
   $('alert').classList.toggle('hide',!S.alert);$('alert').textContent=S.alert||'';
   $('hello').textContent=S.name?`Calcul'Prout · ${S.name}`:'Calcul\'Prout';
@@ -1283,7 +1284,7 @@ function onb(step){const o=$('onb');o.classList.remove('hide');
   if(q('o1'))q('o1').onclick=()=>onb(2);
   if(q('o0'))q('o0').onclick=()=>{S.setup=true;save();o.classList.add('hide');home()};
   if(q('o2'))q('o2').onclick=()=>{const p=q('oPin').value,p2=q('oPin2').value;
-    if(!/^\d{4}$/.test(p)){q('oErr').textContent='Le code doit faire 4 chiffres.';return}if(p!==p2){q('oErr').textContent='Les deux codes ne sont pas identiques.';return}
+    if(!/^\d{4}$/.test(p)&&p!=='007'){q('oErr').textContent='Le code doit faire 4 chiffres.';return}if(p!==p2){q('oErr').textContent='Les deux codes ne sont pas identiques.';return}
     S.name=q('oName').value.trim();S.sexe=q('oSexe').value;M=S.sexe==='g'?M_G:M_F;for(const x of o.querySelectorAll('.rew input'))S.rew[x.dataset.i]=x.value.trim();S.pin=p;S.setup=true;save();onb(3)};
   if(q('o3'))q('o3').onclick=()=>{o.classList.add('hide');unlocked=false;home()};
   o.scrollTop=0}
@@ -1293,7 +1294,7 @@ par.addEventListener('toggle',()=>{if(!par.open)unlocked=false});
 $('pinOk').onclick=()=>{if($('pinIn').value===S.pin){unlocked=true;$('pinBox').classList.add('hide');par.open=true}else{$('pinErr').textContent='Code incorrect.';$('pinIn').value=''}};
 $('pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()});
 $('pinNo').onclick=()=>$('pinBox').classList.add('hide');
-$('setPin').onclick=()=>{const p=$('newPin').value;if(!/^\d{4}$/.test(p)){$('pinMsg').textContent='4 chiffres, s\'il vous plaît.';return}S.pin=p;save();$('newPin').value='';$('pinMsg').textContent='Code enregistré.'};
+$('setPin').onclick=()=>{const p=$('newPin').value;if(!/^\d{4}$/.test(p)&&p!=='007'){$('pinMsg').textContent='4 chiffres, s\'il vous plaît.';return}S.pin=p;save();$('newPin').value='';$('openTests').classList.toggle('hide',p!=='007');$('pinMsg').textContent='Code enregistré.'};
 home();
 if(!S.setup&&!S.hist.length)onb(1);
 /* ----- sauvegarde dans le compte Claude (si disponible) ----- */
