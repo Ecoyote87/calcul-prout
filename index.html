@@ -650,6 +650,11 @@ img.ce-item{width:110px}div.ce-item{width:130px}
 
 .mga.cerise.ce-red{animation:ceRed .45s}
 @keyframes ceRed{30%{box-shadow:inset 0 0 0 999px rgba(255,0,40,.35)}}
+
+.fbomb2{display:inline-flex;align-items:center;gap:4px;margin-left:14px;vertical-align:middle}
+.fbomb2 small{font-size:13px;font-weight:700}
+.fbomb2 img{width:28px;height:28px;object-fit:contain}
+.fbomb2 img.used{filter:grayscale(1) opacity(.25)}
 </style>
 </head>
 <body>
@@ -1080,7 +1085,7 @@ function mgCard(){const c=$('mgcard'),today=dkey(new Date()),done=!!S.days[today
    GAMES.map(g=>gUnlocked(g)?`<button class="mgb${S.mgNew===g.id?' isnew':''}" data-g="${g.id}"${left>0?'':' disabled'}>${S.mgNew===g.id?'<i class="newtag">NOUVEAU !</i>':''}<b>${g.n}</b><small>Record : ${S.mgBest[g.id]||0}</small></button>`:`<div class="mgb lock"><b>? ? ?</b><small>Palier ${g.u}</small></div>`).join('')+'</div>';
   for(const b of c.querySelectorAll('button.mgb'))b.onclick=()=>mgStart(b.dataset.g)}
 let MG=null;
-function mgStart(id,test){sqLoad();sfxAll();const g=GAMES.find(x=>x.id===id)||GAMES[0];
+function mgStart(id,test){{const ob=document.getElementById('fBomb');if(ob)ob.remove()}sqLoad();sfxAll();const g=GAMES.find(x=>x.id===id)||GAMES[0];
   if(!test){if(mgLeft()<=0){home();return}S.cred=mgLeft()-1;if(S.mgNew===id)S.mgNew=null;save()}
   MG={g,test:!!test,score:0,timers:[],raf:0,lv:test?2:mgLvl(),t0:Date.now(),end:g.dur?Date.now()+g.dur*1000:0};
   const A=$('mgA');A.className='mga '+g.id;A.innerHTML='';A.onpointerdown=null;A.onpointermove=null;
@@ -1111,7 +1116,8 @@ const PLAYER=MON[1];
 const FLYER=MON[2];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const IMPL={
- fur:{start(A){MG.bombs=0;A.innerHTML=[...Array(9)].map((_,i)=>`<div class="hole" data-i="${i}"></div>`).join('')+'<div class="fbomb" id="fBomb"><img src="'+BOMB+'" alt=""><img src="'+BOMB+'" alt=""></div>';
+ fur:{start(A){MG.bombs=0;A.innerHTML=[...Array(9)].map((_,i)=>`<div class="hole" data-i="${i}"></div>`).join('');
+   {const row=$('mgS').parentNode,fb=document.createElement('span');fb.id='fBomb';fb.className='fbomb2';fb.innerHTML='<small>Bombes avant la fin :</small><img src="'+BOMB+'" alt=""><img src="'+BOMB+'" alt="">';row.appendChild(fb)}
    A.onpointerdown=e=>{const h=e.target.closest('.hole');if(!h)return;e.preventDefault();const b=h.querySelector('.mole:not(.hit)');if(b)furHit(b)};furSpawn()}},
  cerise:{start(A){let lives=3,n=0,cur=null,dead=false;const sacImg='data:image/webp;base64,'+IMGX(3);
    A.innerHTML=`<div class="ce-bg"><img src="${sacImg}" alt=""><span class="ce-ch c1">🍒</span><span class="ce-ch c2">🍒</span><span class="ce-ch c3">🍒</span></div><div class="ce-lives" id="ceL"></div><div class="ce-stage"><svg class="ce-butt" viewBox="0 0 300 240"><defs><radialGradient id="ceg" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffd3c4"/><stop offset=".6" stop-color="#f7a48e"/><stop offset="1" stop-color="#d9735e"/></radialGradient></defs>
@@ -1346,7 +1352,7 @@ function furSpawn(){if(!MG||MG.g.id!=='fur'||MG.bombs>=2)return;const lvT=MG.lv+
   MG.timers.push(setTimeout(()=>{if(el.parentNode&&!el.classList.contains('hit')){sqStop(el);el.classList.add('gone');setTimeout(()=>{if(!el.classList.contains('hit'))el.remove()},220)}},life))}
   MG.timers.push(setTimeout(furSpawn,Math.max(300,700-lvT*50-Math.random()*200)))}
 function furHit(el){if(!MG||el.classList.contains('hit'))return;el.classList.add('hit');sqStop(el);const pts=+el.dataset.pts,mon=el.classList.contains('mon');
-  if(pts<0){bombSnd();MG.bombs=(MG.bombs||0)+1;const fb=$('fBomb');if(fb&&fb.children[MG.bombs-1])fb.children[MG.bombs-1].classList.add('used');if(MG.bombs>=2){const A=$('mgA');A.classList.add('shake');for(const m of A.querySelectorAll('.mole:not(.hit)')){sqStop(m);m.remove()}MG.timers.push(setTimeout(mgEnd,1300))}}else if(mon)prout();else{burstSnd();el.querySelector('img').src=FURB;el.classList.add('burst')}
+  if(pts<0){bombSnd();MG.bombs=(MG.bombs||0)+1;const fb=$('fBomb');const ims=fb?fb.querySelectorAll('img'):[];if(ims[MG.bombs-1])ims[MG.bombs-1].classList.add('used');if(MG.bombs>=2){const A=$('mgA');A.classList.add('shake');for(const m of A.querySelectorAll('.mole:not(.hit)')){sqStop(m);m.remove()}MG.timers.push(setTimeout(mgEnd,1300))}}else if(mon)prout();else{burstSnd();el.querySelector('img').src=FURB;el.classList.add('burst')}
   mgAdd(pts,el.parentNode);setTimeout(()=>el.remove(),el.classList.contains('burst')?550:300)}
 function mgTests(){$('mgTestL').innerHTML=GAMES.map(g=>`<button class="mgb" data-g="${g.id}"><b>${g.n}</b><small>Débloqué au palier ${g.u}</small></button>`).join('');
   for(const b of $('mgTestL').querySelectorAll('button'))b.onclick=()=>mgStart(b.dataset.g,true);show('mgTest')}
