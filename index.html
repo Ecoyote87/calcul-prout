@@ -1165,7 +1165,9 @@ const IMPL={
        const olds=A.querySelectorAll('.ce-pus');if(olds.length>6)olds[0].remove();setTimeout(()=>g.classList.add('fade'),4500);setTimeout(()=>g.remove(),6200)},life));
      MG.timers.push(setTimeout(furTick,Math.max(700,3000-nf*90)*(.7+Math.random()*.6)))};
    const hit=e=>{if(e.cancelable)e.preventDefault();if(dead)return;
-     const fz=e.target&&e.target.closest&&e.target.closest('.ce-fur');if(fz&&!fz.classList.contains('pop')){fz.classList.add('pop');sqStop(fz);burstSnd();fz.src=FURB;mgAdd(1,hole);setTimeout(()=>fz.remove(),350);return}
+     const pt=e.touches&&e.touches[0]?e.touches[0]:(e.changedTouches&&e.changedTouches[0]?e.changedTouches[0]:e);let fz=e.target&&e.target.closest&&e.target.closest('.ce-fur:not(.pop)');
+     if(!fz&&pt&&pt.clientX!=null){let bd=58;for(const c of A.querySelectorAll('.ce-fur:not(.pop)')){const r=c.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-pt.clientX,r.top+r.height/2-pt.clientY);if(d<bd){bd=d;fz=c}}}
+     if(fz&&!fz.classList.contains('pop')){fz.classList.add('pop');sqStop(fz);burstSnd();fz.src=FURB;mgAdd(1,hole);setTimeout(()=>fz.remove(),350);return}
      if(!cur||cur.done)return;cur.done=true;const el=cur.el,caca=cur.caca;cur=null;
      const f=document.createElement('div');f.className='ce-finger';f.textContent='👆';hole.appendChild(f);setTimeout(()=>f.remove(),500);
      if(caca){el.classList.add('back');pet4Snd();mgAdd(2,hole);msg('Bloqué !','good');
@@ -1438,6 +1440,27 @@ $('importBtn').onclick=()=>{const t=$('saveCode');if(t.classList.contains('hide'
   try{const c=JSON.parse(decodeURIComponent(escape(atob(t.value.trim().slice(4)))));if(!c||!c.lvl)throw 0;S=Object.assign({},S,c);save();$('saveMsg').textContent=' Progression restaurée !';setTimeout(()=>location.reload(),900)}catch(e){$('saveMsg').textContent=' Ce code ne marche pas.'}};
 
 if('serviceWorker' in navigator&&location.protocol=='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ----- sons : Web Audio uniquement (l'iPhone coupe tout quand on mélange avec <audio>) ----- */
+const SFX_URI={burst:BURST,bomb:typeof BOMBS!=='undefined'?BOMBS:null,chasse:CHASSE,hurle:HURLE,cri:CRI,pet4:PET4,prout:PROUT,scream:SCREAM};
+function acGet(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;let c=window._ac;if(!c||c.state==='closed'){c=window._ac=new AC();for(const k in SFX)delete SFX[k];_sqBuf=null;_sqLoading=false}if(c.state!=='running'){try{c.resume()}catch(e){}}return c}catch(e){return null}}
+function sfxGo(name,vol=1,loop=false){const c=acGet();if(!c)return null;const b=SFX[name];
+  const play=buf=>{try{const s=c.createBufferSource(),g=c.createGain();g.gain.value=vol;s.buffer=buf;s.loop=loop;s.connect(g);g.connect(c.destination);s.start();return s}catch(e){return null}};
+  if(b&&b!=='loading'){if(c.state==='running')return play(b);let src=null;const h={stop(){try{src&&src.stop()}catch(e){}h.dead=1}};c.resume().then(()=>{if(!h.dead)src=play(b)}).catch(()=>{});return h}
+  if(b==='loading'){const t=Date.now(),h={src:null,dead:0,stop(){h.dead=1;try{h.src&&h.src.stop()}catch(e){}}};const w=()=>{if(h.dead)return;const bb=SFX[name];if(bb&&bb!=='loading')h.src=play(bb);else if(bb==='loading'&&Date.now()-t<1500)setTimeout(w,40)};w();return h}
+  const uri=SFX_URI[name];if(!uri)return null;const t0=Date.now();
+  if(!b){try{SFX[name]='loading';const bin=atob(uri.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    c.decodeAudioData(u.buffer,buf=>{SFX[name]=buf;if(Date.now()-t0<1500&&!loop)play(buf)},()=>{SFX[name]=null})}catch(e){SFX[name]=null}}
+  return null}
+function burstSnd(){sfxGo('burst')}
+function bombSnd(){sfxGo('bomb')}
+function chasseSnd(){sfxGo('chasse')}
+function hurleSnd(){sfxGo('hurle')}
+function criSnd(){sfxGo('cri')}
+function pet4Snd(){sfxGo('pet4')}
+function prout(){if(!sfxGo('prout')&&!SFX.prout)proutSynth()}
+function screamStart(){screamStop();const s=sfxGo('scream',1,true);if(s)_scr={stop:()=>{try{s.stop()}catch(e){}}}}
+
 }
 </script>
 </body>
