@@ -605,6 +605,10 @@ svg.goldm .gsh{animation:gsh 2.6s ease-in-out infinite}
 
 html,body{touch-action:manipulation;overscroll-behavior-x:none;position:relative}
 body{overflow-x:clip}
+
+.cd321{position:fixed;inset:0;z-index:9000;background:rgba(20,20,40,.72);display:grid;place-items:center;pointer-events:all}
+.cd321 span{font:180px/1 Bangers,Impact,sans-serif;color:#ffd400;-webkit-text-stroke:5px #1a1a1a;text-shadow:0 10px 0 #1a1a1a;animation:cdPop .8s ease-out}
+@keyframes cdPop{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{transform:scale(.9);opacity:1}100%{transform:scale(.6);opacity:0}}
 </style>
 </head>
 <body>
@@ -834,7 +838,10 @@ function home(){
 function show(id){for(const s of['home','game','end','mini','board','mgTest'])$(s).classList.toggle('hide',s!=id);window.scrollTo(0,0)}
 
 let G=null;
-function start(pp,ss){const gt=typeof pp==='number';window._goldP=gt?pp:null;
+let _cdOn=false;
+function start(pp,ss){if(_cdOn)return;_cdOn=true;const o=document.createElement('div');o.className='cd321';document.body.appendChild(o);let n=3;
+  const tick=()=>{if(n===0){o.remove();_cdOn=false;start0(pp,ss);return}o.innerHTML=`<span>${n}</span>`;try{popSnd0()}catch(e){}n--;setTimeout(tick,800)};tick()}
+function start0(pp,ss){const gt=typeof pp==='number';window._goldP=gt?pp:null;
   prout();
   S.alert='';const used=gt?0:Math.min(S.armed,S.fur);if(!gt){S.fur-=used;S.armed=0}save();
   G={gt,N:N-used,used,p:gt?pp:S.lvl,s:gt?ss:S.step,lim:gt?L[pp-1].T[ss-1]:lim(),n:0,e:0,tr:0,errs:[],a:'',lock:false,q:null,t0:Date.now()};
