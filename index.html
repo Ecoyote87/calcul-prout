@@ -609,6 +609,37 @@ body{overflow-x:clip}
 .cd321{position:fixed;inset:0;z-index:9000;background:rgba(20,20,40,.72);display:grid;place-items:center;pointer-events:all}
 .cd321 span{font:180px/1 Bangers,Impact,sans-serif;color:#ffd400;-webkit-text-stroke:5px #1a1a1a;text-shadow:0 10px 0 #1a1a1a;animation:cdPop .8s ease-out}
 @keyframes cdPop{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{transform:scale(.9);opacity:1}100%{transform:scale(.6);opacity:0}}
+
+.mga.cerise{min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 40%,#fff6d6,#ffd9a8);border:4px solid #1a1a1a;border-radius:18px}
+.ce-lives{position:absolute;top:8px;right:10px;font-size:28px;z-index:5}.ce-lives .off{filter:grayscale(1) opacity(.3)}
+.ce-stage{position:relative;width:min(92%,340px);margin-top:10px}
+.ce-stage.wig{animation:ceWig .3s}
+@keyframes ceWig{25%{transform:rotate(-2deg) scale(1.03)}75%{transform:rotate(2deg) scale(1.03)}}
+.ce-stage.puff .ce-butt{animation:cePuff .5s}
+@keyframes cePuff{40%{transform:scale(1.12);filter:saturate(1.8) hue-rotate(-15deg)}}
+.ce-butt{width:100%;display:block}
+.ce-hole{position:absolute;left:50%;top:76%;width:0;height:0;z-index:3}
+.ce-item{position:absolute;left:0;top:0;transform:translate(-50%,-20%) scale(.12);animation:ceOut var(--w) ease-out forwards;pointer-events:none;transform-origin:50% 0}
+img.ce-item{width:110px}div.ce-item{width:130px}
+@keyframes ceOut{to{transform:translate(-50%,0) scale(1)}}
+.ce-item.drop{animation:ceDrop .6s ease-in forwards}
+@keyframes ceDrop{from{transform:translate(-50%,0) scale(1)}to{transform:translate(-50%,150%) scale(1.3) rotate(25deg)}}
+.ce-item.fly{animation:ceFly .7s ease-out forwards}
+@keyframes ceFly{from{transform:translate(-50%,0) scale(1);opacity:1}to{transform:translate(-50%,90%) scale(2.6);opacity:0}}
+.ce-item.back,.ce-item.stuck{animation:ceBack .35s ease-in forwards}
+@keyframes ceBack{from{transform:translate(-50%,0) scale(.8)}to{transform:translate(-50%,-20%) scale(.05);opacity:0}}
+.ce-finger{position:absolute;left:0;top:0;font-size:64px;transform:translate(-50%,-10%);animation:ceFing .5s forwards;pointer-events:none;z-index:4}
+@keyframes ceFing{0%{transform:translate(-50%,70%);opacity:0}30%{transform:translate(-50%,-15%);opacity:1}100%{transform:translate(-50%,-15%);opacity:0}}
+.ce-msg{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:30px Bangers,Impact,sans-serif;-webkit-text-stroke:1px #1a1a1a;opacity:0;transition:opacity .15s;pointer-events:none}
+.ce-msg.show{opacity:1}.ce-msg.good{color:#1aa34a}.ce-msg.bad{color:#e8197d}
+
+.ce-bg{position:absolute;left:8px;top:8px;width:120px;height:120px;z-index:0;pointer-events:none}
+.ce-bg img{width:96px;height:96px;border-radius:50%;animation:ceChew .45s ease-in-out infinite}
+@keyframes ceChew{50%{transform:scale(1.07,.93) rotate(-3deg)}}
+.ce-ch{position:absolute;font-size:24px;left:130px;top:40px;animation:ceEat 1.35s linear infinite;opacity:0}
+.ce-ch.c2{animation-delay:.45s}.ce-ch.c3{animation-delay:.9s}
+@keyframes ceEat{0%{transform:translate(0,-10px) rotate(0);opacity:1}60%{transform:translate(-80px,10px) rotate(-200deg);opacity:1}75%{transform:translate(-88px,12px) scale(.3);opacity:0}100%{opacity:0}}
+.ce-stage{z-index:1}
 </style>
 </head>
 <body>
@@ -1022,6 +1053,7 @@ const mgLvl=()=>Math.max(1,Math.floor(S.maxMed/3));
 const CRED_MAX=15,credFor=p=>p<=5?1:p<=10?2:3;const mgLeft=()=>Math.max(0,Math.min(CRED_MAX,S.cred||0));
 const GAMES=[
  {id:'fur',n:"Éclate-furoncles",u:3,dur:0,unit:'points',tip:"Éclate les furoncles (+1) et les monstres (+3) ! Pas de chrono, mais à la 2e bombe touchée, c'est fini."},
+ {id:'cerise',n:"Attention aux cerises",u:4,dur:0,unit:'points',tip:"Laisse sortir les prouts (+1), mais pose vite le doigt quand c'est du caca qui arrive (+2) ! Bloquer un prout ou laisser passer un caca coûte une cerise."},
  {id:'catch',n:"Attrape-prouts",u:6,dur:0,unit:'points',tip:"Glisse ton doigt pour déplacer les toilettes et attrape ce qui tombe (furoncle +1, crotte +2, monstre +3). Évite les bombes : à la 3e, le WC part en morceaux ! Dès le niveau 2, tape l'énorme crotte avec un autre doigt avant qu'elle bouche les toilettes."},
  {id:'caca',n:"La maison caca",u:9,dur:0,unit:'points',tip:"Tourne les tuyaux devant la crotte pour l'emmener des toilettes jusqu'à l'égout. Les niveaux s'enchaînent sans fin jusqu'à la première fuite. Évite les tuyaux percés (trou noir qui fuit) ! Le rouleau de papier toilette rose ralentit la crotte. Le gros bouton rouge la fait foncer… seulement si ton chemin est prêt !"},
  {id:'face',n:"Dans ta face",u:12,dur:0,unit:'secondes',tip:"Glisse ton doigt pour esquiver les couches sales, le vomi et les chaussettes. 3 touches et c'est perdu ! Attrape le savon pour te nettoyer."},
@@ -1065,6 +1097,34 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const IMPL={
  fur:{start(A){MG.bombs=0;A.innerHTML=[...Array(9)].map((_,i)=>`<div class="hole" data-i="${i}"></div>`).join('')+'<div class="fbomb" id="fBomb"><img src="'+BOMB+'" alt=""><img src="'+BOMB+'" alt=""></div>';
    A.onpointerdown=e=>{const h=e.target.closest('.hole');if(!h)return;e.preventDefault();const b=h.querySelector('.mole:not(.hit)');if(b)furHit(b)};furSpawn()}},
+ cerise:{start(A){let lives=3,n=0,cur=null,dead=false;const sacImg='data:image/webp;base64,'+IMGX(3);
+   A.innerHTML=`<div class="ce-bg"><img src="${sacImg}" alt=""><span class="ce-ch c1">🍒</span><span class="ce-ch c2">🍒</span><span class="ce-ch c3">🍒</span></div><div class="ce-lives" id="ceL"></div><div class="ce-stage"><svg class="ce-butt" viewBox="0 0 300 240"><defs><radialGradient id="ceg" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffd3c4"/><stop offset=".6" stop-color="#f7a48e"/><stop offset="1" stop-color="#d9735e"/></radialGradient></defs>
+     <ellipse cx="98" cy="118" rx="96" ry="106" fill="url(#ceg)" stroke="#1a1a1a" stroke-width="6"/><ellipse cx="202" cy="118" rx="96" ry="106" fill="url(#ceg)" stroke="#1a1a1a" stroke-width="6"/>
+     <path d="M150 14Q143 110 150 212" fill="none" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+     <ellipse cx="70" cy="70" rx="26" ry="16" fill="#fff" opacity=".55" transform="rotate(-25 70 70)"/><ellipse cx="228" cy="70" rx="26" ry="16" fill="#fff" opacity=".55" transform="rotate(25 228 70)"/>
+     <circle cx="60" cy="150" r="5" fill="#e03b3b" stroke="#1a1a1a" stroke-width="2"/><circle cx="240" cy="160" r="4" fill="#e03b3b" stroke="#1a1a1a" stroke-width="2"/><circle cx="215" cy="120" r="3" fill="#ffe14a" stroke="#1a1a1a" stroke-width="1.5"/>
+     <path d="M118 180l-6-8M124 186l-3-10M182 180l6-8M176 186l3-10" stroke="#3a2010" stroke-width="2" stroke-linecap="round"/>
+     <ellipse cx="150" cy="182" rx="9" ry="6" fill="#5a2a20" stroke="#1a1a1a" stroke-width="3"/></svg><div class="ce-hole" id="ceH"></div></div><div class="ce-msg" id="ceM"></div>`;
+   const lv=()=>{$('ceL').innerHTML='<span>🍒</span>'.repeat(lives)+'<span class="off">🍒</span>'.repeat(3-lives)};
+   const msg=(t,c)=>{const m=$('ceM');if(!m)return;m.textContent=t;m.className='ce-msg show '+(c||'');clearTimeout(m._t);m._t=setTimeout(()=>m.className='ce-msg',800)};
+   const hole=$('ceH'),stage=A.querySelector('.ce-stage');
+   const over=()=>{dead=true;msg('Plus de cerises !','bad');MG.timers.push(setTimeout(mgEnd,1400))};
+   const next=()=>{if(dead||!MG)return;n++;MG.timers.push(setTimeout(spawn,Math.max(600,1600-n*35)+Math.random()*500))};
+   const spawn=()=>{if(dead||!MG)return;stage.classList.remove('wig');void stage.offsetWidth;stage.classList.add('wig');
+     const caca=Math.random()<.5,W=Math.max(480,1350-n*22);
+     const el=document.createElement(caca?'img':'div');el.className='ce-item '+(caca?'caca':'gas');
+     if(caca)el.src=OBJ.crotte;else el.innerHTML='<svg viewBox="0 0 100 80"><path d="M20 60c-14 0-16-20-2-22-4-16 16-24 26-12 6-14 30-12 30 4 14-2 20 18 6 24-2 10-18 12-24 6-8 8-30 8-36 0Z" fill="#9bdc3a" stroke="#1a1a1a" stroke-width="4"/><path d="M34 40q6-6 12 0M56 36q6-6 12 0" stroke="#5a8a10" stroke-width="3" fill="none"/></svg>';
+     el.style.setProperty('--w',W+'ms');hole.appendChild(el);cur={caca,el,done:false};
+     MG.timers.push(setTimeout(()=>{if(!cur||cur.el!==el||cur.done)return;cur.done=true;cur=null;
+       if(caca){el.classList.add('drop');lives--;lv();pet4Snd();msg('Oups, ça a débordé !','bad')}
+       else{el.classList.add('fly');prout();mgAdd(1,hole)}
+       MG.timers.push(setTimeout(()=>el.remove(),700));if(lives<=0)return over();next()},W+150))};
+   A.onpointerdown=e=>{e.preventDefault();if(dead||!cur||cur.done)return;cur.done=true;const el=cur.el,caca=cur.caca;cur=null;
+     const f=document.createElement('div');f.className='ce-finger';f.textContent='👆';hole.appendChild(f);setTimeout(()=>f.remove(),500);
+     if(caca){el.classList.add('back');popSnd0();mgAdd(2,hole);msg('Bloqué !','good')}
+     else{el.classList.add('stuck');pet4Snd();lives--;lv();msg('Un prout, ça se laisse sortir !','bad');stage.classList.remove('puff');void stage.offsetWidth;stage.classList.add('puff')}
+     MG.timers.push(setTimeout(()=>el.remove(),450));if(lives<=0)return over();next()};
+   lv();MG.timers.push(setTimeout(spawn,1300))}},
  catch:{start(A){A.classList.add('catch');let lvl=0,bx=.5,last=0,spawnT=.6,lvlEnd=0,pause=0,giants=[],giantT=0,giantLeft=0,blocked=0;const items=[],LV=[0,20,20,22,22,25];
    A.innerHTML=`<div class="ct-wall"></div><div class="ct-floor"></div><div class="ct-ban" id="ctBan"></div><img class="ct-wc" id="ctWc" src="${OBJ.wc}" alt=""><svg class="ct-crack" id="ctCrack" viewBox="0 0 100 100"><path class="c1" d="M44 30L50 42L45 50L53 60L48 72"/><path class="c2" d="M30 55L38 60L35 68L42 76M62 34L68 44L64 50L72 58M55 66L62 72L60 80"/></svg>`;
    const wc=$('ctWc'),ban=$('ctBan'),crack=$('ctCrack');let hits=0,broken=false;
