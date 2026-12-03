@@ -846,6 +846,7 @@ function furs(){const box=$('furs');if(!box)return;let h='';
 function streak(){let n=0,d=new Date();if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 L.forEach(l=>{if(l.T.length===2)l.T=[l.T[0],Math.round((l.T[0]+l.T[1])/2),l.T[1]]});[0,1].forEach(i=>{L[i].T=L[i].T.map(t=>t+5)});L[1].T=L[1].T.map(t=>t+5);
 if(!S.v3){if(S.step==2)S.step=3;for(const k of Object.keys(S.best||{}))if(/-2$/.test(k)){S.best[k.replace(/-2$/,'-3')]=S.best[k];delete S.best[k]}S.v3=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(!S.furOrRetro&&S.mgBest&&(S.mgBest.fur||0)>=300){S.furOr=(S.furOr||0)+1;S.furOrRetro=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const lim=()=>L[S.lvl-1].T[S.step-1];
 const sdots=()=>`<span class="sdots">${[1,2,3].map(i=>`<i class="${i<S.step?'done':i==S.step?'cur':''}"></i>`).join('')}</span>`;
 
@@ -1094,8 +1095,8 @@ function mgStart(id,test){{const ob=document.getElementById('fBomb');if(ob)ob.re
   if(g.dur)MG.tick=setInterval(()=>{if(!MG)return;const l=Math.max(0,Math.ceil((MG.end-Date.now())/1000));$('mgT').textContent=l;if(l<=0)mgEnd()},200);
   IMPL[g.id].start(A)}
 function mgAdd(n,el){if(!MG)return;MG.score=Math.max(0,MG.score+n);$('mgS').textContent=MG.score;
-  if(MG.g.id==='fur'&&!MG.goldGiven&&MG.score>=300){MG.goldGiven=true;if(!MG.test){S.furOr=(S.furOr||0)+1;save()}try{chasseSnd()}catch(e){}
-    const bn=document.createElement('div');bn.className='furor-win';bn.innerHTML=`<img src="${FUR}" alt=""><b>Furoncle d'or gagné !</b><small>${MG.test?'(mode test : non enregistré)':'−2 calculs sur la série de ton choix'}</small>`;$('mgA').appendChild(bn);setTimeout(()=>bn.remove(),2600)}
+  if(MG.g.id==='fur'&&!MG.goldGiven&&MG.score>=300){MG.goldGiven=true;S.furOr=(S.furOr||0)+1;S.furOrRetro=1;save();try{chasseSnd()}catch(e){}
+    const bn=document.createElement('div');bn.className='furor-win';bn.innerHTML=`<img src="${FUR}" alt=""><b>Furoncle d'or gagné !</b><small>−2 calculs sur la série de ton choix</small>`;$('mgA').appendChild(bn);setTimeout(()=>bn.remove(),2600)}
   if(el){const fx=document.createElement('span');fx.className='pts'+(n<0?' neg':'');fx.textContent=(n>0?'+':'')+n;el.appendChild(fx);setTimeout(()=>fx.remove(),700)}}
 function mgStop(){if(!MG)return;if(MG.cleanup)MG.cleanup();clearInterval(MG.tick);MG.timers.forEach(clearTimeout);cancelAnimationFrame(MG.raf);for(const m of document.querySelectorAll('#mgA .mole'))sqStop(m)}
 function mgEnd(){if(!MG)return;mgStop();const g=MG.g,sc=MG.score,test=MG.test;MG=null;const A=$('mgA');A.onpointerdown=null;A.onpointermove=null;
