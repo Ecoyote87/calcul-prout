@@ -691,6 +691,7 @@ img.ce-item{width:96px}div.ce-item{width:120px}
 
 <section id="home">
   <h1 id="hello">Calcul'Prout</h1>
+  <div id="defi" class="mgcopy hide" style="margin:8px 0"></div>
   <p class="sub">Une série de 20 calculs contre la montre. Touche ou tape la bonne réponse, et réussis les 20 dans le temps pour passer à l'étape suivante.</p>
   <div id="alert" class="alert hide"></div>
   <div class="vit" id="vit"></div>
@@ -1135,8 +1136,8 @@ function mgEnd(){if(!MG)return;mgStop();const g=MG.g,sc=MG.score,test=MG.test;MG
   $('mgF').textContent=sc;$('mgU').textContent=g.unit;$('mgB').textContent=test?'Mode test : le score n\'est pas enregistré.':rec?'Nouveau record !':`Ton record : ${Math.max(old,sc)}`;
   $('mgCopy').classList.add('hide');$('mgShare').dataset.sc=sc;$('mgShare').dataset.g=g.id;$('mgBack').textContent=test?'Retour aux tests':'Retour à l\'accueil';$('mgBack').dataset.test=test?'1':''}
 async function mgShare(){const sc=+$('mgShare').dataset.sc,g=GAMES.find(x=>x.id===$('mgShare').dataset.g)||GAMES[0];
-  const txt=`J'ai fait ${sc} ${g.unit} à « ${g.n} » sur Calcul'Prout ! Qui fait mieux ?`;
-  const url=location.protocol==='https:'&&!/claude/.test(location.host)?location.href.split('#')[0]:undefined;
+  const txt=`Défi Calcul'Prout : j'ai fait ${sc} ${g.unit} à « ${g.n} ». T'es cap de me battre, crotte de nez ?`;
+  const url=location.protocol==='https:'&&!/claude/.test(location.host)?location.href.split('#')[0]+'#defi='+g.id+'-'+sc:undefined;
   try{if(navigator.share){await navigator.share(url?{title:'Calcul\'Prout',text:txt,url}:{title:'Calcul\'Prout',text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt+(url?' '+url:''));$('mgCopy').textContent='Message copié ! Colle-le dans ta conversation avec tes copains.'}catch(e){$('mgCopy').textContent=txt}
   $('mgCopy').classList.remove('hide')}
@@ -1437,7 +1438,13 @@ $('pinOk').onclick=()=>{if($('pinIn').value===S.pin&&typeof pinCb==='function'){
 $('pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()});
 $('pinNo').onclick=()=>{pinCb=null;$('pinBox').classList.add('hide')};
 $('setPin').onclick=()=>{const p=$('newPin').value;if(!/^\d{4}$/.test(p)&&p!=='007'){$('pinMsg').textContent='4 chiffres, s\'il vous plaît.';return}S.pin=p;save();$('newPin').value='';$('openTests').classList.toggle('hide',p!=='007');$('pinMsg').textContent='Code enregistré.'};
-home();
+(function(){const m=/#defi=([a-z]+)-(\d{1,6})$/.exec(location.hash||'');if(m){const g=GAMES.find(x=>x.id===m[1]);if(g){S.defi={g:g.id,sc:+m[2]};save()}history.replaceState(null,'',location.pathname+location.search)}})();
+function defiShow(){const d=$('defi');if(!d)return;const f=S.defi&&GAMES.find(x=>x.id===S.defi.g);if(!f){d.classList.add('hide');return}
+  const mine=(S.mgBest&&S.mgBest[f.id])||0;
+  if(mine>S.defi.sc){d.innerHTML=`🏆 Défi relevé ! Tu as battu les ${S.defi.sc} ${f.unit} à « ${f.n} » avec ${mine}. Renvoie-lui ton score !`}
+  else d.innerHTML=`💩 Un copain te lance un défi : <b>${S.defi.sc} ${f.unit}</b> à « ${f.n} ». ${S.maxMed>=f.u?'Va le battre dans les mini-jeux !':`Ce mini-jeu se débloque à la médaille ${f.u} : réussis tes calculs pour l'atteindre !`}`;
+  d.classList.remove('hide')}
+home();defiShow();
 if(!S.setup&&!S.hist.length)onb(1);
 /* ----- sauvegarde dans le compte Claude (si disponible) ----- */
 const prog=x=>x?(x.champ?1e6:0)+(x.maxMed||0)*1000+(x.lvl||0)*10+(x.step||0)+(x.hist?x.hist.length:0)*.001:0;
