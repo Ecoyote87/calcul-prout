@@ -8,8 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@700&family=Bangers&family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Bangers';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bangers-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/nunito-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}</style>
 <style>
 /* VOICE: encourageant, clair, jamais moqueur — une maîtresse bienveillante
    IDEA: le cahier Seyès de l'école française, lignes bleues et marge rouge
@@ -726,7 +725,7 @@ img.ce-item{width:96px}div.ce-item{width:120px}
     <div class="rew" id="rew"></div>
     <h2>Historique des séries</h2>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Palier</th><th class="r">Faits</th><th class="r">Erreurs</th><th class="r">Temps</th><th>Résultat</th></tr></thead><tbody id="hist"></tbody></table></div>
-    <p class="sub">Les progrès sont enregistrés sur ce téléphone, dans l'application.</p>
+    <p class="sub">Les progrès sont enregistrés sur ce téléphone, dans l'application. Aucune publicité, aucun suivi, aucune donnée envoyée à qui que ce soit. <a href="politique-confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>
     <label for="newPin">Code parent (4 chiffres)</label>
     <div class="row"><input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="width:120px"><button class="ghost" id="setPin">Enregistrer le code</button><span id="pinMsg" class="sub"></span></div>
     <p class="sub">Si vous oubliez le code, il faudra effacer les données de l'application sur le téléphone.</p>
@@ -770,7 +769,7 @@ img.ce-item{width:96px}div.ce-item{width:120px}
   <p style="text-align:center"><button class="go" id="mgTestBack">Retour</button></p>
 </section>
 <div id="onb" class="ovl hide" role="dialog" aria-label="Configuration"></div>
-<div id="pinBox" class="ovl hide" role="dialog" aria-label="Code parent"><div class="ovin"><div class="ovt">Espace parent</div><p>Entre le code à 4 chiffres.</p>
+<div id="pinBox" class="ovl hide" role="dialog" aria-label="Code parent"><div class="ovin"><div class="ovt">Espace parent</div><p id="pinBoxTxt">Entre le code à 4 chiffres.</p>
  <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" class="pinin"><p id="pinErr" class="pinerr"></p>
  <div class="row" style="justify-content:center"><button class="go" id="pinOk">Ouvrir</button><button class="ghost" id="pinNo">Annuler</button></div></div></div>
 <section id="board" class="hide">
@@ -1136,7 +1135,7 @@ function mgEnd(){if(!MG)return;mgStop();const g=MG.g,sc=MG.score,test=MG.test;MG
   $('mgF').textContent=sc;$('mgU').textContent=g.unit;$('mgB').textContent=test?'Mode test : le score n\'est pas enregistré.':rec?'Nouveau record !':`Ton record : ${Math.max(old,sc)}`;
   $('mgCopy').classList.add('hide');$('mgShare').dataset.sc=sc;$('mgShare').dataset.g=g.id;$('mgBack').textContent=test?'Retour aux tests':'Retour à l\'accueil';$('mgBack').dataset.test=test?'1':''}
 async function mgShare(){const sc=+$('mgShare').dataset.sc,g=GAMES.find(x=>x.id===$('mgShare').dataset.g)||GAMES[0];
-  const txt=`${S.name?S.name+' a':'J\'ai'} fait ${sc} ${g.unit} à « ${g.n} » sur Calcul'Prout ! Qui fait mieux ?`;
+  const txt=`J'ai fait ${sc} ${g.unit} à « ${g.n} » sur Calcul'Prout ! Qui fait mieux ?`;
   const url=location.protocol==='https:'&&!/claude/.test(location.host)?location.href.split('#')[0]:undefined;
   try{if(navigator.share){await navigator.share(url?{title:'Calcul\'Prout',text:txt,url}:{title:'Calcul\'Prout',text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt+(url?' '+url:''));$('mgCopy').textContent='Message copié ! Colle-le dans ta conversation avec tes copains.'}catch(e){$('mgCopy').textContent=txt}
@@ -1402,7 +1401,10 @@ function furHit(el){if(!MG||el.classList.contains('hit'))return;el.classList.add
   mgAdd(pts,el.parentNode);setTimeout(()=>el.remove(),el.classList.contains('burst')?550:300)}
 function mgTests(){$('mgTestL').innerHTML=GAMES.map(g=>`<button class="mgb" data-g="${g.id}"><b>${g.n}</b><small>Débloqué au palier ${g.u}</small></button>`).join('');
   for(const b of $('mgTestL').querySelectorAll('button'))b.onclick=()=>mgStart(b.dataset.g,true);show('mgTest')}
-$('mgShare').onclick=mgShare;
+var pinCb=null;
+$('mgShare').onclick=()=>{const c=$('mgCopy');
+  if(!S.pin){c.textContent='Pour partager ton score, demande à un adulte d\'enregistrer un code parent dans l\'Espace parent.';c.classList.remove('hide');return}
+  pinCb=mgShare;$('pinIn').value='';$('pinErr').textContent='';$('pinBoxTxt').textContent='Partager, ça se fait avec un adulte : il entre le code parent.';$('pinBox').classList.remove('hide');setTimeout(()=>$('pinIn').focus(),50)};
 $('mgBack').onclick=()=>{$('mgBack').dataset.test?mgTests():home()};
 $('mgQuit').onclick=()=>{const t=MG&&MG.test;mgStop();MG=null;t?mgTests():home()};
 
@@ -1429,11 +1431,11 @@ function onb(step){const o=$('onb');o.classList.remove('hide');
   if(q('o3'))q('o3').onclick=()=>{o.classList.add('hide');unlocked=false;home()};
   o.scrollTop=0}
 const par=document.querySelector('details');
-par.querySelector('summary').addEventListener('click',e=>{if(par.open||!S.pin||unlocked)return;e.preventDefault();$('pinIn').value='';$('pinErr').textContent='';$('pinBox').classList.remove('hide');setTimeout(()=>$('pinIn').focus(),50)});
+par.querySelector('summary').addEventListener('click',e=>{if(par.open||!S.pin||unlocked)return;e.preventDefault();pinCb=null;$('pinBoxTxt').textContent='Entre le code à 4 chiffres.';$('pinIn').value='';$('pinErr').textContent='';$('pinBox').classList.remove('hide');setTimeout(()=>$('pinIn').focus(),50)});
 par.addEventListener('toggle',()=>{if(!par.open)unlocked=false});
-$('pinOk').onclick=()=>{if($('pinIn').value===S.pin){unlocked=true;$('pinBox').classList.add('hide');par.open=true}else{$('pinErr').textContent='Code incorrect.';$('pinIn').value=''}};
+$('pinOk').onclick=()=>{if($('pinIn').value===S.pin&&typeof pinCb==='function'){const f=pinCb;pinCb=null;$('pinBox').classList.add('hide');f();return}if($('pinIn').value===S.pin){unlocked=true;$('pinBox').classList.add('hide');par.open=true}else{$('pinErr').textContent='Code incorrect.';$('pinIn').value=''}};
 $('pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()});
-$('pinNo').onclick=()=>$('pinBox').classList.add('hide');
+$('pinNo').onclick=()=>{pinCb=null;$('pinBox').classList.add('hide')};
 $('setPin').onclick=()=>{const p=$('newPin').value;if(!/^\d{4}$/.test(p)&&p!=='007'){$('pinMsg').textContent='4 chiffres, s\'il vous plaît.';return}S.pin=p;save();$('newPin').value='';$('openTests').classList.toggle('hide',p!=='007');$('pinMsg').textContent='Code enregistré.'};
 home();
 if(!S.setup&&!S.hist.length)onb(1);
